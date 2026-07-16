@@ -8,5 +8,5 @@ const app = express();
 app.use(router);
 
 app.listen(PORT, () => {
-  console.log(`App started on port: ${PORT}`);
+  console.log(`App started on port: http://localhost:${PORT}/`);
 });

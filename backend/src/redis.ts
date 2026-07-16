@@ -4,7 +4,7 @@ import Redis from "ioredis";
 export const redis = new Redis({
   host: "localhost",
   port: 6379,
-  password: "your_password",
+  maxRetriesPerRequest: 2,
 });
 
 redis.on("connect", () => console.log("Connected to Redis"));
