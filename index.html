@@ -1,0 +1,838 @@
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans:wght@400;500;600&display=swap');
+
+  .tg-root {
+    --paper: #EDEEE9;
+    --ink: #1B1F23;
+    --ink-muted: #5B5F58;
+    --ink-faint: #8B8D82;
+    --stub: #FFFFFF;
+    --rule: #D2CFC1;
+    --red: #B4232C;
+    --red-fill: #F6E3E1;
+    --redis: #0F6E56;
+    --redis-fill: #E1F0E9;
+    --temporal: #4A428E;
+    --temporal-fill: #EAE8F5;
+    --setup: #5F5E5A;
+    --setup-fill: #EAE9E3;
+    font-family: 'IBM Plex Sans', sans-serif;
+    color: var(--ink);
+    background: var(--paper);
+    padding: 28px 20px 40px;
+    max-width: 780px;
+    margin: 0 auto;
+  }
+  @media (prefers-color-scheme: dark) {
+    .tg-root {
+      --paper: #191A16;
+      --ink: #E9E7DD;
+      --ink-muted: #A9A89C;
+      --ink-faint: #74736A;
+      --stub: #232419;
+      --rule: #3A3B32;
+      --red: #E2727A;
+      --red-fill: #3A2224;
+      --redis: #6ECBA8;
+      --redis-fill: #1B2C26;
+      --temporal: #B8B0EE;
+      --temporal-fill: #23213A;
+      --setup: #B4B2A9;
+      --setup-fill: #26261F;
+    }
+  }
+  .tg-root * { box-sizing: border-box; }
+  .tg-mono { font-family: 'IBM Plex Mono', monospace; }
+
+  .tg-header { margin-bottom: 24px; }
+  .tg-eyebrow {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 11px;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--ink-faint);
+    margin: 0 0 6px;
+  }
+  .tg-title { font-size: 21px; font-weight: 600; margin: 0 0 4px; }
+  .tg-sub { font-size: 13px; color: var(--ink-muted); margin: 0 0 18px; line-height: 1.6; }
+
+  .tg-progress-row { display: flex; align-items: center; gap: 10px; margin-bottom: 4px; }
+  .tg-progress-track { display: flex; gap: 3px; flex: 1; }
+  .tg-progress-seg {
+    height: 8px; flex: 1; border-radius: 2px; background: var(--rule);
+    transition: background 0.25s ease;
+  }
+  .tg-progress-seg.done { background: var(--red); }
+  .tg-progress-label {
+    font-family: 'IBM Plex Mono', monospace; font-size: 11px; color: var(--ink-muted);
+    white-space: nowrap;
+  }
+
+  details.tg-stub {
+    background: var(--stub);
+    border: 1px solid var(--rule);
+    border-radius: 10px;
+    margin-bottom: 14px;
+    overflow: hidden;
+  }
+  details.tg-stub summary {
+    list-style: none;
+    cursor: pointer;
+    display: flex;
+    align-items: stretch;
+    padding: 0;
+  }
+  details.tg-stub summary::-webkit-details-marker { display: none; }
+
+  .tg-stub-num {
+    flex: 0 0 76px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    padding: 16px 8px;
+    position: relative;
+    border-right: 1.5px dashed var(--rule);
+  }
+  .tg-stub-num::before, .tg-stub-num::after {
+    content: '';
+    position: absolute;
+    right: -7px;
+    width: 14px; height: 14px;
+    border-radius: 50%;
+    background: var(--paper);
+    border: 1px solid var(--rule);
+  }
+  .tg-stub-num::before { top: -7px; }
+  .tg-stub-num::after { bottom: -7px; }
+  .tg-stub-index { font-family: 'IBM Plex Mono', monospace; font-size: 22px; font-weight: 600; color: var(--ink-faint); line-height: 1; }
+  .tg-status-dot {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 9px;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    padding: 2px 7px;
+    border-radius: 20px;
+    background: var(--setup-fill);
+    color: var(--setup);
+    white-space: nowrap;
+  }
+  .tg-status-dot.done { background: var(--red-fill); color: var(--red); }
+
+  .tg-stub-body { flex: 1; padding: 14px 16px; display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+  .tg-stub-title-wrap { min-width: 0; }
+  .tg-stub-title { font-size: 15px; font-weight: 600; margin: 0 0 3px; }
+  .tg-stub-teaser { font-size: 12.5px; color: var(--ink-muted); margin: 0; }
+  .tg-tags { display: flex; gap: 5px; flex-shrink: 0; }
+  .tg-tag {
+    font-family: 'IBM Plex Mono', monospace; font-size: 10px; letter-spacing: 0.04em;
+    padding: 3px 7px; border-radius: 4px; white-space: nowrap; font-weight: 500;
+  }
+  .tg-tag.redis { background: var(--redis-fill); color: var(--redis); }
+  .tg-tag.temporal { background: var(--temporal-fill); color: var(--temporal); }
+  .tg-tag.setup { background: var(--setup-fill); color: var(--setup); }
+  .tg-chev { flex-shrink: 0; color: var(--ink-faint); transition: transform 0.2s ease; padding-right: 4px; }
+  details[open] .tg-chev { transform: rotate(180deg); }
+
+  .tg-content { padding: 4px 20px 22px 20px; border-top: 1px solid var(--rule); }
+  .tg-section { margin-top: 18px; }
+  .tg-section-label {
+    font-family: 'IBM Plex Mono', monospace; font-size: 11px; font-weight: 500;
+    letter-spacing: 0.08em; text-transform: uppercase; color: var(--ink-faint);
+    margin: 0 0 8px;
+  }
+  .tg-section p { font-size: 13.5px; line-height: 1.65; margin: 0 0 8px; color: var(--ink); }
+  .tg-primer {
+    background: var(--paper); border-left: 2.5px solid var(--rule); border-radius: 0;
+    padding: 10px 14px; font-size: 13px; line-height: 1.65; color: var(--ink-muted);
+  }
+  .tg-steps { margin: 0; padding: 0; list-style: none; counter-reset: step; }
+  .tg-steps li {
+    counter-increment: step;
+    font-size: 13.5px; line-height: 1.6; margin-bottom: 10px; padding-left: 28px;
+    position: relative;
+  }
+  .tg-steps li::before {
+    content: counter(step);
+    font-family: 'IBM Plex Mono', monospace; font-size: 11px; font-weight: 600;
+    position: absolute; left: 0; top: 1px;
+    width: 19px; height: 19px; border-radius: 50%;
+    background: var(--setup-fill); color: var(--ink-muted);
+    display: flex; align-items: center; justify-content: center;
+  }
+  .tg-steps code, .tg-section p code, .tg-hints li code {
+    font-family: 'IBM Plex Mono', monospace; font-size: 12px;
+    background: var(--paper); border: 1px solid var(--rule); border-radius: 4px;
+    padding: 1px 5px;
+  }
+  .tg-code-block {
+    font-family: 'IBM Plex Mono', monospace; font-size: 12px; line-height: 1.6;
+    background: var(--paper); border: 1px solid var(--rule); border-radius: 6px;
+    padding: 10px 12px; margin: 6px 0 12px; overflow-x: auto; white-space: pre;
+    color: var(--ink);
+  }
+  .tg-criteria { margin: 0; padding: 0; list-style: none; }
+  .tg-criteria li { margin-bottom: 8px; }
+  .tg-criteria label {
+    display: flex; align-items: flex-start; gap: 9px; font-size: 13.5px; line-height: 1.55;
+    cursor: pointer; color: var(--ink);
+  }
+  .tg-criteria input[type="checkbox"] {
+    margin-top: 2px; width: 15px; height: 15px; flex-shrink: 0; accent-color: var(--red);
+    cursor: pointer;
+  }
+  .tg-criteria label.checked span { color: var(--ink-muted); text-decoration: line-through; }
+  .tg-hints { margin: 0; padding-left: 18px; }
+  .tg-hints li { font-size: 13px; line-height: 1.6; margin-bottom: 7px; color: var(--ink-muted); }
+  .tg-links { margin: 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: 6px; }
+  .tg-links a {
+    font-size: 13px; color: var(--ink); text-decoration: none; display: flex; align-items: baseline; gap: 7px;
+    border-bottom: 1px solid transparent;
+  }
+  .tg-links a:hover { border-bottom-color: var(--rule); }
+  .tg-links a::before { content: '→'; color: var(--ink-faint); font-family: 'IBM Plex Mono', monospace; font-size: 12px; }
+</style>
+
+<div class="tg-root">
+  <div class="tg-header">
+    <p class="tg-eyebrow">Practice project · Redis + Temporal</p>
+    <h1 class="tg-title">Ticket booking system — milestone guide</h1>
+    <p class="tg-sub">Nine milestones, each expandable into a full walkthrough: the concept explained in plain English, numbered steps, a completion checklist you can check off, common gotchas, and doc links. Work top to bottom — milestones 6–8 are stretch goals once the core system works.</p>
+    <div class="tg-progress-row">
+      <div class="tg-progress-track" id="tg-progress-track"></div>
+      <span class="tg-progress-label" id="tg-progress-label">0 / 9 complete</span>
+    </div>
+  </div>
+
+  <!-- MILESTONE 0 -->
+  <details class="tg-stub" data-mid="0">
+    <summary>
+      <div class="tg-stub-num"><span class="tg-stub-index">00</span><span class="tg-status-dot" data-status>not started</span></div>
+      <div class="tg-stub-body">
+        <div class="tg-stub-title-wrap">
+          <p class="tg-stub-title">Environment setup</p>
+          <p class="tg-stub-teaser">Get Temporal, Redis, and Postgres running locally</p>
+        </div>
+        <div class="tg-tags"><span class="tg-tag setup">setup</span></div>
+        <span class="tg-chev">▾</span>
+      </div>
+    </summary>
+    <div class="tg-content">
+      <div class="tg-section">
+        <p class="tg-section-label">Goal</p>
+        <p>Every later milestone needs somewhere to run. This milestone is just plumbing: get a Temporal service, a Redis server, and a Postgres database running on your machine and confirm you can talk to all three from Node.</p>
+      </div>
+      <div class="tg-section">
+        <p class="tg-section-label">Concept primer</p>
+        <div class="tg-primer">
+          <p style="margin-bottom:8px"><strong>Temporal server</strong> is a control plane — it tracks the state and history of every workflow, but it doesn't run your code. Your code runs in a separate process called a <strong>Worker</strong>, which polls the Temporal server for work and executes it. This split is why Temporal survives crashes: the server remembers exactly where a workflow left off, even if the worker that was running it disappears.</p>
+          <p style="margin:0"><strong>Redis</strong> is an in-memory key-value store you talk to over the network (default port 6379). Think of it as a very fast, very simple database that's great at short-lived state — perfect for "who's currently holding seat 14B."</p>
+        </div>
+      </div>
+      <div class="tg-section">
+        <p class="tg-section-label">Step by step</p>
+        <ol class="tg-steps">
+          <li>Install <code>Docker Desktop</code> (or Docker Engine on Linux) and <code>Node.js</code> LTS if you don't have them already.</li>
+          <li>Create a project folder and run <code>npm init -y</code>, then install what you'll need across the whole project: <code>npm install @temporalio/worker @temporalio/workflow @temporalio/activity @temporalio/client ioredis pg express</code>.</li>
+          <li>Install the Temporal CLI and start a local dev server — this single command gives you a full Temporal service plus a Web UI, backed by an in-memory database. It's meant for local development only, which is exactly what you want here:
+            <div class="tg-code-block">temporal server start-dev</div>
+          </li>
+          <li>Run Redis in Docker:
+            <div class="tg-code-block">docker run -d --name redis -p 6379:6379 redis:7</div>
+          </li>
+          <li>Run Postgres in Docker:
+            <div class="tg-code-block">docker run -d --name pg -p 5432:5432 \
+  -e POSTGRES_PASSWORD=devpass \
+  -e POSTGRES_DB=tickets \
+  postgres:16</div>
+          </li>
+          <li>Verify each piece independently before moving on: <code>redis-cli ping</code> should print <code>PONG</code>; open <code>http://localhost:8233</code> and confirm the Temporal Web UI loads with an empty workflow list; write a 5-line Node script that connects to Postgres and runs <code>SELECT 1</code>.</li>
+        </ol>
+      </div>
+      <div class="tg-section">
+        <p class="tg-section-label">Completion criteria</p>
+        <ul class="tg-criteria">
+          <li><label data-key="0-0"><input type="checkbox"><span>Temporal Web UI loads at localhost:8233 with no errors</span></label></li>
+          <li><label data-key="0-1"><input type="checkbox"><span><code>redis-cli ping</code> returns <code>PONG</code></span></label></li>
+          <li><label data-key="0-2"><input type="checkbox"><span>A Node script successfully queries Postgres</span></label></li>
+          <li><label data-key="0-3"><input type="checkbox"><span>All required packages are installed and listed in package.json</span></label></li>
+        </ul>
+      </div>
+      <div class="tg-section">
+        <p class="tg-section-label">Hints</p>
+        <ul class="tg-hints">
+          <li>Port conflicts are the most common snag — if 5432 or 6379 is already taken on your machine, map to a different host port (e.g. <code>-p 6380:6379</code>) and update your connection strings to match.</li>
+          <li>The dev server is not the same thing as Temporal Cloud — no auth, no persistence guarantees beyond your machine, which is fine for this entire project.</li>
+        </ul>
+      </div>
+      <div class="tg-section">
+        <p class="tg-section-label">Read if stuck</p>
+        <ul class="tg-links">
+          <li><a href="https://learn.temporal.io/getting_started/typescript/" target="_blank" rel="noopener">Temporal: getting started with TypeScript</a></li>
+          <li><a href="https://docs.temporal.io/develop/typescript/set-up-your-local-typescript" target="_blank" rel="noopener">Temporal: set up your local dev environment</a></li>
+          <li><a href="https://hub.docker.com/_/redis" target="_blank" rel="noopener">Redis official Docker image</a></li>
+          <li><a href="https://hub.docker.com/_/postgres" target="_blank" rel="noopener">Postgres official Docker image</a></li>
+        </ul>
+      </div>
+    </div>
+  </details>
+
+  <!-- MILESTONE 1 -->
+  <details class="tg-stub" data-mid="1">
+    <summary>
+      <div class="tg-stub-num"><span class="tg-stub-index">01</span><span class="tg-status-dot" data-status>not started</span></div>
+      <div class="tg-stub-body">
+        <div class="tg-stub-title-wrap">
+          <p class="tg-stub-title">Seat browsing + Redis-only holds</p>
+          <p class="tg-stub-teaser">Learn the core locking primitive before adding orchestration</p>
+        </div>
+        <div class="tg-tags"><span class="tg-tag redis">redis</span></div>
+        <span class="tg-chev">▾</span>
+      </div>
+    </summary>
+    <div class="tg-content">
+      <div class="tg-section">
+        <p class="tg-section-label">Goal</p>
+        <p>Get the fundamental distributed lock working with plain Redis, no Temporal yet. This is the piece everything else builds on, so it's worth isolating and really understanding before you add more moving parts.</p>
+      </div>
+      <div class="tg-section">
+        <p class="tg-section-label">Concept primer</p>
+        <div class="tg-primer">
+          <p style="margin-bottom:8px">The problem: if two people try to book the same seat at almost the same instant, a naive approach ("check if it's available, then mark it taken") has a race condition — both requests can check at the same time, both see "available," and both proceed. This is called a check-then-act race.</p>
+          <p style="margin:0">Redis's <code>SET key value NX PX ttl</code> solves this in one atomic step. <code>NX</code> means "only set this key if it doesn't already exist" — so if two requests race, exactly one of them will succeed and the other gets told the key already exists. <code>PX</code> attaches an expiry in milliseconds, so an abandoned hold cleans itself up automatically — you never need a background job sweeping for stale locks.</p>
+        </div>
+      </div>
+      <div class="tg-section">
+        <p class="tg-section-label">Step by step</p>
+        <ol class="tg-steps">
+          <li>Add an <code>ioredis</code> client to your Express app, pointed at <code>localhost:6379</code>.</li>
+          <li>Build <code>GET /events/:id/seats</code> — reads the seat list and status from Postgres.</li>
+          <li>Build <code>POST /events/:id/seats/:seatId/hold</code>. Inside, attempt:
+            <div class="tg-code-block">await redis.set(
+  `seat:${eventId}:${seatId}`,
+  bookingId,
+  'PX', 120000,
+  'NX'
+)</div>
+            If the result is <code>null</code>, someone already holds it — respond 409. If it's <code>'OK'</code>, respond 200 with the hold and its expiry time.
+          </li>
+          <li>Manually test with two terminal windows or two <code>curl</code> calls fired close together at the same seat.</li>
+          <li>Write a tiny script using <code>Promise.all</code> to fire two truly simultaneous requests for the same seat, and confirm exactly one succeeds.</li>
+        </ol>
+      </div>
+      <div class="tg-section">
+        <p class="tg-section-label">Completion criteria</p>
+        <ul class="tg-criteria">
+          <li><label data-key="1-0"><input type="checkbox"><span>Two concurrent hold requests for the same seat: exactly one 200, one 409</span></label></li>
+          <li><label data-key="1-1"><input type="checkbox"><span>Holding a seat, waiting past its TTL, and re-requesting it succeeds — the lock actually expires</span></label></li>
+          <li><label data-key="1-2"><input type="checkbox"><span>You can see the key appear with <code>redis-cli GET seat:1:14B</code> while held, and disappear after the TTL</span></label></li>
+        </ul>
+      </div>
+      <div class="tg-section">
+        <p class="tg-section-label">Hints</p>
+        <ul class="tg-hints">
+          <li>Never do a <code>GET</code> then a separate <code>SET</code> — that reintroduces the exact race condition <code>NX</code> exists to prevent. The check and the set must be one atomic call.</li>
+          <li>ioredis argument order for <code>SET</code> with flags trips people up — if you get a confusing error, double-check the exact call signature in its docs.</li>
+        </ul>
+      </div>
+      <div class="tg-section">
+        <p class="tg-section-label">Read if stuck</p>
+        <ul class="tg-links">
+          <li><a href="https://redis.io/commands/set/" target="_blank" rel="noopener">Redis SET command reference (NX / PX flags)</a></li>
+          <li><a href="https://github.com/redis/ioredis" target="_blank" rel="noopener">ioredis on GitHub</a></li>
+          <li><a href="https://redis.io/docs/manual/patterns/distributed-locks/" target="_blank" rel="noopener">Redis distributed locks pattern</a></li>
+        </ul>
+      </div>
+    </div>
+  </details>
+
+  <!-- MILESTONE 2 -->
+  <details class="tg-stub" data-mid="2">
+    <summary>
+      <div class="tg-stub-num"><span class="tg-stub-index">02</span><span class="tg-status-dot" data-status>not started</span></div>
+      <div class="tg-stub-body">
+        <div class="tg-stub-title-wrap">
+          <p class="tg-stub-title">Temporal happy-path workflow</p>
+          <p class="tg-stub-teaser">Orchestrate checkout with a workflow, no failure handling yet</p>
+        </div>
+        <div class="tg-tags"><span class="tg-tag temporal">temporal</span></div>
+        <span class="tg-chev">▾</span>
+      </div>
+    </summary>
+    <div class="tg-content">
+      <div class="tg-section">
+        <p class="tg-section-label">Goal</p>
+        <p>Move from calling functions directly to letting Temporal orchestrate the checkout sequence. Keep it to the happy path for now — you're learning the shape of Workflows, Activities, and Workers before you add failure handling.</p>
+      </div>
+      <div class="tg-section">
+        <p class="tg-section-label">Concept primer</p>
+        <div class="tg-primer">
+          <p style="margin-bottom:8px">Three pieces to know: a <strong>Workflow</strong> is the durable orchestration function — it defines the sequence of steps, and Temporal can pause, resume, or replay it exactly, which is what makes it crash-proof. An <strong>Activity</strong> is a normal, possibly-flaky function that does the real work (calling a payment API, writing to a database) — Temporal automatically retries these if they fail. A <strong>Worker</strong> is the process that actually runs your Workflow and Activity code, by polling a named Task Queue for work.</p>
+          <p style="margin:0">Your API server never runs the workflow code directly — it uses a Temporal <strong>Client</strong> to ask the Temporal service to start one, which then gets picked up by whichever Worker is polling the matching task queue.</p>
+        </div>
+      </div>
+      <div class="tg-section">
+        <p class="tg-section-label">Step by step</p>
+        <ol class="tg-steps">
+          <li>Create <code>activities.ts</code> with three stub async functions: <code>chargePayment</code>, <code>confirmBooking</code>, <code>sendConfirmation</code>. For now each just logs and returns success — no failure injection yet.</li>
+          <li>Create <code>workflows.ts</code> with a <code>CheckoutWorkflow</code> function. Use <code>proxyActivities</code> to get typed handles to your activities, then <code>await</code> them in sequence.</li>
+          <li>Create <code>worker.ts</code>: build a <code>Worker</code> pointing at your workflows and activities files plus a task queue name (e.g. <code>'checkout'</code>), then call <code>worker.run()</code>.</li>
+          <li>In your API server, use the Temporal <code>Client</code> to call <code>client.workflow.start(CheckoutWorkflow, { taskQueue: 'checkout', workflowId, args: [...] })</code> when the checkout endpoint is hit.</li>
+          <li>Start the worker in its own terminal, then hit your checkout API endpoint from another.</li>
+          <li>Open the Temporal Web UI, find your workflow execution, and click through its event history to watch each activity run in order.</li>
+        </ol>
+      </div>
+      <div class="tg-section">
+        <p class="tg-section-label">Completion criteria</p>
+        <ul class="tg-criteria">
+          <li><label data-key="2-0"><input type="checkbox"><span>Hitting the checkout endpoint creates a new workflow execution visible in the Web UI</span></label></li>
+          <li><label data-key="2-1"><input type="checkbox"><span>All three activities show as completed, in order, in the event history</span></label></li>
+          <li><label data-key="2-2"><input type="checkbox"><span>A booking row appears in Postgres once the workflow finishes</span></label></li>
+          <li><label data-key="2-3"><input type="checkbox"><span>You can explain, in your own words, the difference between a Workflow, an Activity, and a Worker</span></label></li>
+        </ul>
+      </div>
+      <div class="tg-section">
+        <p class="tg-section-label">Hints</p>
+        <ul class="tg-hints">
+          <li>If nothing happens after starting a workflow, the most common cause is a task-queue name mismatch between your worker and your client call — they must match exactly, character for character.</li>
+          <li>Workflow code must be deterministic: no <code>Math.random()</code>, no <code>Date.now()</code>, no direct network calls inside the workflow function itself. Anything like that belongs in an Activity.</li>
+        </ul>
+      </div>
+      <div class="tg-section">
+        <p class="tg-section-label">Read if stuck</p>
+        <ul class="tg-links">
+          <li><a href="https://docs.temporal.io/develop/typescript" target="_blank" rel="noopener">TypeScript SDK developer guide</a></li>
+          <li><a href="https://docs.temporal.io/develop/typescript/activities/execution" target="_blank" rel="noopener">Activity execution basics</a></li>
+          <li><a href="https://docs.temporal.io/develop/typescript/temporal-client" target="_blank" rel="noopener">Temporal Client — starting workflow executions</a></li>
+          <li><a href="https://github.com/temporalio/samples-typescript" target="_blank" rel="noopener">Samples repo — start with the hello-world sample</a></li>
+        </ul>
+      </div>
+    </div>
+  </details>
+
+  <!-- MILESTONE 3 -->
+  <details class="tg-stub" data-mid="3">
+    <summary>
+      <div class="tg-stub-num"><span class="tg-stub-index">03</span><span class="tg-status-dot" data-status>not started</span></div>
+      <div class="tg-stub-body">
+        <div class="tg-stub-title-wrap">
+          <p class="tg-stub-title">Saga rollback</p>
+          <p class="tg-stub-teaser">Compensate for failed payments by releasing the Redis lock</p>
+        </div>
+        <div class="tg-tags"><span class="tg-tag temporal">temporal</span><span class="tg-tag redis">redis</span></div>
+        <span class="tg-chev">▾</span>
+      </div>
+    </summary>
+    <div class="tg-content">
+      <div class="tg-section">
+        <p class="tg-section-label">Goal</p>
+        <p>This is the milestone that justifies the whole architecture. Learn compensating transactions — when payment fails partway through checkout, explicitly undo the earlier step (releasing the seat) rather than leaving it stuck in limbo.</p>
+      </div>
+      <div class="tg-section">
+        <p class="tg-section-label">Concept primer</p>
+        <div class="tg-primer">
+          <p style="margin-bottom:8px">A <strong>saga</strong> is what you reach for when you can't wrap several systems (a Redis lock, a payment provider, a Postgres write) in one atomic database transaction. Instead, you do each step one at a time, and if a later step fails, you run explicit "undo" logic for whatever already succeeded. Temporal doesn't automate this for you — you write the try/catch yourself — but it reliably guarantees your rollback logic actually executes, even if a worker crashes in the middle of it.</p>
+          <p style="margin:0">This is different from Milestone 1's TTL. The TTL is a safety net for abandoned holds; the saga rollback here is an <em>immediate, deliberate</em> release the moment you know payment definitely failed.</p>
+        </div>
+      </div>
+      <div class="tg-section">
+        <p class="tg-section-label">Step by step</p>
+        <ol class="tg-steps">
+          <li>Add a <code>releaseSeats</code> activity that deletes the Redis lock key(s) — but only if the stored value still matches this booking's ID. Never blindly <code>DEL</code> a lock: if your TTL already expired and someone else grabbed it, deleting unconditionally would steal their seat back.</li>
+          <li>Modify <code>chargePayment</code> to fail randomly, roughly 30% of the time (<code>Math.random() < 0.3</code>), simulating a declined card or a provider timeout.</li>
+          <li>In <code>CheckoutWorkflow</code>, wrap the calls to <code>chargePayment</code> and <code>confirmBooking</code> in a try/catch. In the catch block, call <code>releaseSeats</code>, then return (or rethrow) a "failed" result.</li>
+          <li>Run the checkout repeatedly until you trigger the failure path. In the Web UI, watch <code>chargePayment</code> retry a few times before it finally fails, then watch your catch block's compensation activity run.</li>
+          <li>Check Redis directly right after a forced failure (<code>redis-cli GET seat:...</code>) — the key should be gone, meaning the seat is bookable again.</li>
+        </ol>
+      </div>
+      <div class="tg-section">
+        <p class="tg-section-label">Completion criteria</p>
+        <ul class="tg-criteria">
+          <li><label data-key="3-0"><input type="checkbox"><span>Forcing a payment failure results in the Redis lock being released — confirmed via <code>redis-cli</code></span></label></li>
+          <li><label data-key="3-1"><input type="checkbox"><span>The Web UI event history clearly shows the compensation activity running after the failure</span></label></li>
+          <li><label data-key="3-2"><input type="checkbox"><span>No "confirmed" booking row appears in Postgres for a failed checkout</span></label></li>
+          <li><label data-key="3-3"><input type="checkbox"><span>You can explain why <code>releaseSeats</code> checks the stored value before deleting, rather than deleting unconditionally</span></label></li>
+        </ul>
+      </div>
+      <div class="tg-section">
+        <p class="tg-section-label">Hints</p>
+        <ul class="tg-hints">
+          <li>Temporal retries a failing Activity automatically before giving up. To see the failure path faster, set a small <code>maximumAttempts</code> on <code>chargePayment</code>'s retry policy, or just run checkout a handful of times until the dice roll fails through every retry.</li>
+          <li>Keep the saga logic (the try/catch deciding what to undo) inside the Workflow, not inside an Activity — the Workflow is the thing that knows "what happened so far."</li>
+        </ul>
+      </div>
+      <div class="tg-section">
+        <p class="tg-section-label">Read if stuck</p>
+        <ul class="tg-links">
+          <li><a href="https://docs.temporal.io/encyclopedia/retry-policies" target="_blank" rel="noopener">Retry policies explained</a></li>
+          <li><a href="https://docs.temporal.io/encyclopedia/detecting-activity-failures" target="_blank" rel="noopener">Detecting Activity failures</a></li>
+          <li><a href="https://docs.temporal.io/develop/typescript/failure-detection" target="_blank" rel="noopener">Workflow timeouts and the saga pattern</a></li>
+          <li><a href="https://redis.io/docs/manual/patterns/distributed-locks/" target="_blank" rel="noopener">Redis distributed locks — safe release pattern</a></li>
+        </ul>
+      </div>
+    </div>
+  </details>
+
+  <!-- MILESTONE 4 -->
+  <details class="tg-stub" data-mid="4">
+    <summary>
+      <div class="tg-stub-num"><span class="tg-stub-index">04</span><span class="tg-status-dot" data-status>not started</span></div>
+      <div class="tg-stub-body">
+        <div class="tg-stub-title-wrap">
+          <p class="tg-stub-title">Timeout-driven release</p>
+          <p class="tg-stub-teaser">Use a durable timer instead of hoping the Redis TTL is enough</p>
+        </div>
+        <div class="tg-tags"><span class="tg-tag temporal">temporal</span></div>
+        <span class="tg-chev">▾</span>
+      </div>
+    </summary>
+    <div class="tg-content">
+      <div class="tg-section">
+        <p class="tg-section-label">Goal</p>
+        <p>Add an explicit, crash-resistant timer inside the workflow itself, so an abandoned checkout gets cleaned up deliberately — not just left to whatever Redis's TTL happens to do.</p>
+      </div>
+      <div class="tg-section">
+        <p class="tg-section-label">Concept primer</p>
+        <div class="tg-primer">
+          <p style="margin:0">Temporal's <code>sleep()</code> looks like <code>setTimeout</code>, but behaves completely differently: it's persisted by the Temporal service. If your worker process crashes and restarts hours later, the timer resumes correctly and fires exactly when it was supposed to — no lost timers, no missed cleanups. A plain Node <code>setTimeout</code> is gone forever the moment its process dies.</p>
+        </div>
+      </div>
+      <div class="tg-section">
+        <p class="tg-section-label">Step by step</p>
+        <ol class="tg-steps">
+          <li>After reserving seats in <code>CheckoutWorkflow</code>, race two things against each other: a durable <code>sleep(HOLD_DURATION)</code> versus the rest of the checkout completing.</li>
+          <li>Use a pattern like <code>Promise.race([sleep(HOLD_DURATION), doCheckout()])</code> — if the timer wins the race, treat the checkout as abandoned and run the same compensation activity from Milestone 3.</li>
+          <li>Keep the hold duration short while testing (10–20 seconds) so you're not sitting around for minutes per test run.</li>
+          <li>To actually prove durability: start a workflow, then kill your worker process (Ctrl+C) before the timer fires. Wait past the timer duration with the worker still dead. Restart the worker and confirm the timer still fires correctly and the seat gets released — even though your worker wasn't running when the clock should have gone off.</li>
+        </ol>
+      </div>
+      <div class="tg-section">
+        <p class="tg-section-label">Completion criteria</p>
+        <ul class="tg-criteria">
+          <li><label data-key="4-0"><input type="checkbox"><span>An abandoned checkout releases its Redis lock automatically once the durable timer elapses</span></label></li>
+          <li><label data-key="4-1"><input type="checkbox"><span>Killing and restarting the worker mid-hold doesn't break the timer — it still fires afterward</span></label></li>
+          <li><label data-key="4-2"><input type="checkbox"><span>You can explain why this needs workflow logic at all, versus relying purely on Redis's own TTL</span></label></li>
+        </ul>
+      </div>
+      <div class="tg-section">
+        <p class="tg-section-label">Hints</p>
+        <ul class="tg-hints">
+          <li><code>Promise.race</code> with <code>sleep()</code> is one of the most common Temporal patterns overall — it's worth reading the timers doc closely, since you'll reuse this shape constantly.</li>
+        </ul>
+      </div>
+      <div class="tg-section">
+        <p class="tg-section-label">Read if stuck</p>
+        <ul class="tg-links">
+          <li><a href="https://docs.temporal.io/develop/typescript/workflows/timers" target="_blank" rel="noopener">Timers (sleep) — TypeScript SDK</a></li>
+          <li><a href="https://learn.temporal.io/tutorials/typescript/background-check/durable-execution/" target="_blank" rel="noopener">Durable execution and replay, explained</a></li>
+        </ul>
+      </div>
+    </div>
+  </details>
+
+  <!-- MILESTONE 5 -->
+  <details class="tg-stub" data-mid="5">
+    <summary>
+      <div class="tg-stub-num"><span class="tg-stub-index">05</span><span class="tg-status-dot" data-status>not started</span></div>
+      <div class="tg-stub-body">
+        <div class="tg-stub-title-wrap">
+          <p class="tg-stub-title">Concurrency stress test</p>
+          <p class="tg-stub-teaser">Prove the system holds up under real contention, not just two tabs</p>
+        </div>
+        <div class="tg-tags"><span class="tg-tag redis">redis</span><span class="tg-tag temporal">temporal</span></div>
+        <span class="tg-chev">▾</span>
+      </div>
+    </summary>
+    <div class="tg-content">
+      <div class="tg-section">
+        <p class="tg-section-label">Goal</p>
+        <p>Everything so far has been tested by hand, one or two requests at a time. This milestone throws real concurrency at the system and checks the one invariant that actually matters: no seat is ever double-booked.</p>
+      </div>
+      <div class="tg-section">
+        <p class="tg-section-label">Concept primer</p>
+        <div class="tg-primer">
+          <p style="margin:0">Load testing basics: fire many requests concurrently, then check invariants <em>after</em> the storm settles, rather than trying to eyeball correctness live. Race conditions are intermittent by nature — passing once proves nothing, so plan to run this more than once.</p>
+        </div>
+      </div>
+      <div class="tg-section">
+        <p class="tg-section-label">Step by step</p>
+        <ol class="tg-steps">
+          <li>Seed an event with a small number of seats (10 is plenty) so contention is guaranteed.</li>
+          <li>Write a small script — plain Node with <code>Promise.all</code> is enough, or a tool like <code>autocannon</code> if you want more control — that fires 50+ simultaneous checkout requests, randomly picking from those 10 seats.</li>
+          <li>After the storm settles, query Postgres: count confirmed bookings grouped by <code>seat_id</code>, and confirm no seat has more than one confirmed booking.</li>
+          <li>Check Redis too — confirm no lock keys are left dangling for seats that ended up available again.</li>
+          <li>Try adjusting the hold duration and the payment failure rate, then rerun to see how the system behaves at different contention levels.</li>
+        </ol>
+      </div>
+      <div class="tg-section">
+        <p class="tg-section-label">Completion criteria</p>
+        <ul class="tg-criteria">
+          <li><label data-key="5-0"><input type="checkbox"><span>Exactly 10 bookings succeed (matching seat count) — the rest get a clean "unavailable" response, no crash or hang</span></label></li>
+          <li><label data-key="5-1"><input type="checkbox"><span><code>SELECT seat_id, count(*) FROM bookings WHERE status='confirmed' GROUP BY seat_id HAVING count(*) > 1</code> returns zero rows</span></label></li>
+          <li><label data-key="5-2"><input type="checkbox"><span>No orphaned Redis lock keys remain for seats that aren't actually booked</span></label></li>
+        </ul>
+      </div>
+      <div class="tg-section">
+        <p class="tg-section-label">Hints</p>
+        <ul class="tg-hints">
+          <li>If you ever see more than one confirmed booking per seat, the bug is almost always that the Redis lock isn't the atomic gate happening strictly before Temporal starts working — double-check the lock uses <code>NX</code> and happens first.</li>
+          <li>Run the whole test 3–4 times. A single clean pass doesn't rule out a race condition that only shows up occasionally.</li>
+        </ul>
+      </div>
+      <div class="tg-section">
+        <p class="tg-section-label">Read if stuck</p>
+        <ul class="tg-links">
+          <li><a href="https://redis.io/commands/set/" target="_blank" rel="noopener">Redis SET / NX recap</a></li>
+          <li><a href="https://github.com/mcollina/autocannon" target="_blank" rel="noopener">autocannon — optional load-testing tool</a></li>
+        </ul>
+      </div>
+    </div>
+  </details>
+
+  <!-- MILESTONE 6 -->
+  <details class="tg-stub" data-mid="6">
+    <summary>
+      <div class="tg-stub-num"><span class="tg-stub-index">06</span><span class="tg-status-dot" data-status>not started</span></div>
+      <div class="tg-stub-body">
+        <div class="tg-stub-title-wrap">
+          <p class="tg-stub-title">Live seat map <span style="color:var(--ink-faint); font-weight:400;">— stretch</span></p>
+          <p class="tg-stub-teaser">Redis Pub/Sub pushes real-time seat updates to connected clients</p>
+        </div>
+        <div class="tg-tags"><span class="tg-tag redis">redis</span></div>
+        <span class="tg-chev">▾</span>
+      </div>
+    </summary>
+    <div class="tg-content">
+      <div class="tg-section">
+        <p class="tg-section-label">Goal</p>
+        <p>Give the seat map live updates, so a seat visibly changes color for everyone watching the moment someone else holds or books it — no polling required.</p>
+      </div>
+      <div class="tg-section">
+        <p class="tg-section-label">Concept primer</p>
+        <div class="tg-primer">
+          <p style="margin:0">Pub/Sub is a fire-and-forget broadcast: one process <code>PUBLISH</code>es a message on a named channel, and every process currently <code>SUBSCRIBE</code>d to that channel receives it instantly. Unlike the lock keys from Milestone 1, published messages aren't stored anywhere — if nobody's listening at the moment you publish, the message is simply gone. That's fine here: a client who wasn't connected doesn't need a stale update, they'll load the correct current state when they connect.</p>
+        </div>
+      </div>
+      <div class="tg-section">
+        <p class="tg-section-label">Step by step</p>
+        <ol class="tg-steps">
+          <li>Whenever a seat's status changes (held, booked, or released), <code>PUBLISH</code> a small JSON message to a channel like <code>event:${eventId}:seatmap</code>.</li>
+          <li>Add a WebSocket server to your Express app (the <code>ws</code> package is the simplest option).</li>
+          <li>When a client connects, open a <em>second, dedicated</em> ioredis connection and <code>SUBSCRIBE</code> it to that event's channel — a connection in subscribe mode can't run other Redis commands, so it needs to be separate from the one you use for locking. Forward incoming pub/sub messages straight to the WebSocket client.</li>
+          <li>Build a minimal front end — even a single static HTML page — that opens a WebSocket connection and updates a seat grid live as messages arrive.</li>
+        </ol>
+      </div>
+      <div class="tg-section">
+        <p class="tg-section-label">Completion criteria</p>
+        <ul class="tg-criteria">
+          <li><label data-key="6-0"><input type="checkbox"><span>Opening two browser tabs on the same event: holding a seat in tab A updates its color in tab B within ~1 second</span></label></li>
+          <li><label data-key="6-1"><input type="checkbox"><span>Refreshing tab B still loads the correct current state from Postgres/Redis — pub/sub alone isn't a source of truth</span></label></li>
+        </ul>
+      </div>
+      <div class="tg-section">
+        <p class="tg-section-label">Hints</p>
+        <ul class="tg-hints">
+          <li>A single ioredis instance can't both run normal commands and stay subscribed — keep one connection dedicated purely to subscribing.</li>
+        </ul>
+      </div>
+      <div class="tg-section">
+        <p class="tg-section-label">Read if stuck</p>
+        <ul class="tg-links">
+          <li><a href="https://redis.io/docs/manual/pubsub/" target="_blank" rel="noopener">Redis Pub/Sub</a></li>
+          <li><a href="https://github.com/redis/ioredis" target="_blank" rel="noopener">ioredis (see the Pub/Sub section of the readme)</a></li>
+        </ul>
+      </div>
+    </div>
+  </details>
+
+  <!-- MILESTONE 7 -->
+  <details class="tg-stub" data-mid="7">
+    <summary>
+      <div class="tg-stub-num"><span class="tg-stub-index">07</span><span class="tg-status-dot" data-status>not started</span></div>
+      <div class="tg-stub-body">
+        <div class="tg-stub-title-wrap">
+          <p class="tg-stub-title">Waiting room <span style="color:var(--ink-faint); font-weight:400;">— stretch</span></p>
+          <p class="tg-stub-teaser">Throttle traffic into checkout during a simulated on-sale rush</p>
+        </div>
+        <div class="tg-tags"><span class="tg-tag redis">redis</span><span class="tg-tag temporal">temporal</span></div>
+        <span class="tg-chev">▾</span>
+      </div>
+    </summary>
+    <div class="tg-content">
+      <div class="tg-section">
+        <p class="tg-section-label">Goal</p>
+        <p>Simulate the "virtual queue" feature real high-demand ticketing sites use during a big on-sale, so a traffic spike gets throttled in an orderly way instead of hammering the checkout flow all at once.</p>
+      </div>
+      <div class="tg-section">
+        <p class="tg-section-label">Concept primer</p>
+        <div class="tg-primer">
+          <p style="margin:0">A Redis sorted set stores members with a numeric score and lets you read them back in score order — perfect for "who arrived first." <code>ZADD</code> inserts a member scored by arrival timestamp, <code>ZRANGE</code> reads members back in order, and <code>ZRANK</code> tells a specific member their current position.</p>
+        </div>
+      </div>
+      <div class="tg-section">
+        <p class="tg-section-label">Step by step</p>
+        <ol class="tg-steps">
+          <li>When a user tries to enter checkout during a simulated "rush" flag, <code>ZADD</code> them into a sorted set keyed by event, scored by arrival timestamp, instead of letting them straight into the seat-holding flow.</li>
+          <li>Build a periodic admitter — a loop (or, nicely, a long-running Temporal workflow that sleeps and loops) that checks the queue every few seconds and admits the next N waiting users, moving them out of the queue.</li>
+          <li>Give users a way to poll their position with <code>ZRANK</code>, so you can show something like "you're #12 in line."</li>
+        </ol>
+      </div>
+      <div class="tg-section">
+        <p class="tg-section-label">Completion criteria</p>
+        <ul class="tg-criteria">
+          <li><label data-key="7-0"><input type="checkbox"><span>With the concurrent-admit limit set low (e.g. 5), a 6th simultaneous user is queued rather than erroring out</span></label></li>
+          <li><label data-key="7-1"><input type="checkbox"><span>Users are admitted in the order they arrived (FIFO by timestamp)</span></label></li>
+        </ul>
+      </div>
+      <div class="tg-section">
+        <p class="tg-section-label">Hints</p>
+        <ul class="tg-hints">
+          <li>A long-running "queue admitter" Temporal workflow that loops with a short durable sleep is more robust here than a naive <code>setInterval</code> in your API process — it's a nice second real use for everything you learned in Milestone 4.</li>
+        </ul>
+      </div>
+      <div class="tg-section">
+        <p class="tg-section-label">Read if stuck</p>
+        <ul class="tg-links">
+          <li><a href="https://redis.io/commands/zadd/" target="_blank" rel="noopener">Redis ZADD (sorted sets)</a></li>
+          <li><a href="https://redis.io/commands/zrank/" target="_blank" rel="noopener">Redis ZRANK</a></li>
+          <li><a href="https://docs.temporal.io/develop/typescript/workflows/timers" target="_blank" rel="noopener">Timers — for the periodic admitter loop</a></li>
+        </ul>
+      </div>
+    </div>
+  </details>
+
+  <!-- MILESTONE 8 -->
+  <details class="tg-stub" data-mid="8">
+    <summary>
+      <div class="tg-stub-num"><span class="tg-stub-index">08</span><span class="tg-status-dot" data-status>not started</span></div>
+      <div class="tg-stub-body">
+        <div class="tg-stub-title-wrap">
+          <p class="tg-stub-title">Signals <span style="color:var(--ink-faint); font-weight:400;">— stretch</span></p>
+          <p class="tg-stub-teaser">Let a user extend their hold from outside the running workflow</p>
+        </div>
+        <div class="tg-tags"><span class="tg-tag temporal">temporal</span></div>
+        <span class="tg-chev">▾</span>
+      </div>
+    </summary>
+    <div class="tg-content">
+      <div class="tg-section">
+        <p class="tg-section-label">Goal</p>
+        <p>Learn how to send a live message into an already-running workflow from the outside — for example, "still filling out payment info, give me more time" — and have the workflow react to it in real time.</p>
+      </div>
+      <div class="tg-section">
+        <p class="tg-section-label">Concept primer</p>
+        <div class="tg-primer">
+          <p style="margin:0">A <strong>Signal</strong> is how external code (your API, in response to a button click) pushes an event into a running workflow execution. Unlike a Query, a Signal can change the workflow's behavior — here, you'll use one to reset the durable timer from Milestone 4.</p>
+        </div>
+      </div>
+      <div class="tg-section">
+        <p class="tg-section-label">Step by step</p>
+        <ol class="tg-steps">
+          <li>Define a signal with <code>defineSignal</code>, e.g. <code>extendHoldSignal</code>.</li>
+          <li>In <code>CheckoutWorkflow</code>, use <code>setHandler</code> to listen for it, and have the handler reset or extend your durable timer — either restructure your <code>Promise.race</code> around a new deadline, or reach for a small "updatable timer" utility pattern (see the link below) if a fixed <code>sleep()</code> feels awkward for "push the deadline back."</li>
+          <li>Add an API endpoint like <code>POST /checkout/:workflowId/extend</code> that gets a workflow handle from the client and calls <code>.signal(extendHoldSignal)</code> on it.</li>
+          <li>Test it: start a checkout, call the extend endpoint partway through the hold window, and confirm the seat does not get released at the original expiry time.</li>
+        </ol>
+      </div>
+      <div class="tg-section">
+        <p class="tg-section-label">Completion criteria</p>
+        <ul class="tg-criteria">
+          <li><label data-key="8-0"><input type="checkbox"><span>Sending the signal partway through a hold visibly extends the seat's held status past the original timer</span></label></li>
+          <li><label data-key="8-1"><input type="checkbox"><span>The Web UI event history shows the Signal being received by the running workflow</span></label></li>
+        </ul>
+      </div>
+      <div class="tg-section">
+        <p class="tg-section-label">Hints</p>
+        <ul class="tg-hints">
+          <li>Plain <code>Promise.race</code> with a fixed <code>sleep()</code> can feel awkward once you need to reset the clock mid-flight — a small "updatable timer" utility class (deadline + a signal handler that updates it) is a well-known pattern for exactly this.</li>
+        </ul>
+      </div>
+      <div class="tg-section">
+        <p class="tg-section-label">Read if stuck</p>
+        <ul class="tg-links">
+          <li><a href="https://docs.temporal.io/develop/typescript/workflows/message-passing" target="_blank" rel="noopener">Workflow message passing (Signals)</a></li>
+          <li><a href="https://docs.temporal.io/develop/typescript/workflows/timers" target="_blank" rel="noopener">Timers</a></li>
+          <li><a href="https://github.com/lorensr/temporal-time-utils" target="_blank" rel="noopener">Community UpdatableTimer example</a></li>
+        </ul>
+      </div>
+    </div>
+  </details>
+</div>
+
+<script>
+(function () {
+  const root = document.currentScript.previousElementSibling.parentElement || document;
+  const container = document.querySelector('.tg-root') || document;
+  const details = container.querySelectorAll('details.tg-stub');
+  const track = document.getElementById('tg-progress-track');
+  const label = document.getElementById('tg-progress-label');
+  const total = details.length;
+
+  // build progress segments
+  details.forEach(() => {
+    const seg = document.createElement('div');
+    seg.className = 'tg-progress-seg';
+    track.appendChild(seg);
+  });
+  const segs = track.querySelectorAll('.tg-progress-seg');
+
+  let state = {};
+
+  async function loadState() {
+    try {
+      const res = await window.storage.get('milestone-progress', false);
+      if (res && res.value) state = JSON.parse(res.value);
+    } catch (e) {
+      state = {};
+    }
+    applyState();
+  }
+
+  async function saveState() {
+    try {
+      await window.storage.set('milestone-progress', JSON.stringify(state), false);
+    } catch (e) {
+      // storage unavailable; state still works for this session
+    }
+  }
+
+  function applyState() {
+    let doneCount = 0;
+    details.forEach((det, i) => {
+      const boxes = det.querySelectorAll('.tg-criteria input[type="checkbox"]');
+      let allChecked = boxes.length > 0;
+      boxes.forEach((box) => {
+        const key = box.closest('label').dataset.key;
+        const checked = !!state[key];
+        box.checked = checked;
+        box.closest('label').classList.toggle('checked', checked);
+        if (!checked) allChecked = false;
+      });
+      const statusEl = det.querySelector('[data-status]');
+      if (allChecked) {
+        statusEl.textContent = 'done';
+        statusEl.classList.add('done');
+      } else {
+        statusEl.textContent = 'not started';
+        statusEl.classList.remove('done');
+      }
+      segs[i].classList.toggle('done', allChecked);
+      if (allChecked) doneCount++;
+    });
+    label.textContent = doneCount + ' / ' + total + ' complete';
+  }
+
+  container.addEventListener('change', function (e) {
+    if (e.target.matches('.tg-criteria input[type="checkbox"]')) {
+      const label = e.target.closest('label');
+      const key = label.dataset.key;
+      state[key] = e.target.checked;
+      applyState();
+      saveState();
+    }
+  });
+
+  loadState();
+})();
+</script>
