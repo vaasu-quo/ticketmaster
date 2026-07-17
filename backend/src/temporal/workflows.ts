@@ -8,16 +8,13 @@ const { chargePayment, confirmBooking, sendConfirmation } = proxyActivities<
 });
 
 type CheckoutWorkflowArgs = {
-  eventId: string;
-  seatId: string;
-  reservationId: string;
+  bookingId: string;
 };
 
 export async function CheckoutWorkflow(args: CheckoutWorkflowArgs) {
   await chargePayment();
 
-  // pass bookingId
   await confirmBooking();
 
-  await sendConfirmation(args.eventId, args.seatId);
+  await sendConfirmation(args.bookingId);
 }

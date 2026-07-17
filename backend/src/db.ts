@@ -18,10 +18,18 @@ const CREATE_TABLE_SEATS = `CREATE TABLE IF NOT EXISTS seats (
   UNIQUE (event_id, seat_number)
 );`;
 
+const CREATE_TABLE_BOOKINGS = `CREATE TABLE IF NOT EXISTS bookings (
+    booking_id TEXT PRIMARY KEY,
+    event_id       INTEGER NOT NULL,
+    seat_id        INTEGER NOT NULL,
+    created_at     TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP
+);`;
+
 const CREATE_INDEX = `CREATE INDEX IF NOT EXISTS idx_seats_event ON seats(event_id);`;
 
 db.on("open", () => {
   db.exec(CREATE_TABLE_EVENTS);
   db.exec(CREATE_TABLE_SEATS);
+  db.exec(CREATE_TABLE_BOOKINGS);
   db.exec(CREATE_INDEX);
 });

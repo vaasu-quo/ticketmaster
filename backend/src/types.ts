@@ -13,9 +13,8 @@ export interface Seat {
 }
 
 export interface Booking {
-  id: number;
+  booking_id: string;
   event_id: number;
-  user_id: string;
-  status: "pending" | "confirmed" | "failed";
+  seat_id: number;
   created_at: string;
 }
