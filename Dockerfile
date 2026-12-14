@@ -2,15 +2,13 @@ FROM node:24-trixie-slim
 
 COPY package.json /app/
 COPY package-lock.json /app/
-COPY pnpm-lock.yaml /app/
-COPY pnpm-workspace.yaml /app/
-COPY ./docker-server /app/
+COPY ./docker-server /app/docker-server
 
 # cd /app (inside the container)
 WORKDIR /app  
 
-RUN npm i
-RUN npm build
+RUN npm ci
+RUN npm run build
 
 EXPOSE 3000
 
