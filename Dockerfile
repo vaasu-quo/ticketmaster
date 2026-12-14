@@ -8,6 +8,9 @@ COPY ./docker-server /app/
 WORKDIR /app  
 
 RUN npm ci
+RUN npm run build
 
-# should be the last command, that statrs the process
-CMD ["npm", "start"]
+EXPOSE 3000
+
+# should be the last command, that starts the process
+CMD ["node", "dist/index"]

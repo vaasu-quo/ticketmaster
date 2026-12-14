@@ -4,7 +4,7 @@ const http = require("node:http");
 const PORT = process.env.PORT || 3000;
 const startedAt = Date.now();
 
-const server = http.createServer((req, res) => {
+const server = http.createServer((req: Request, res: any) => {
   if (req.method === "GET" && req.url === "/health") {
     res.writeHead(200, { "Content-Type": "application/json" });
     return res.end(
@@ -30,7 +30,7 @@ server.listen(PORT, "0.0.0.0", () => {
 });
 
 // `docker stop` (and Kubernetes) send SIGTERM — close cleanly instead of being killed after 10s.
-const shutdown = (signal) => {
+const shutdown = (signal: any) => {
   console.log(`${signal} received, shutting down`);
   server.close(() => process.exit(0));
 };
