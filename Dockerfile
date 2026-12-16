@@ -1,4 +1,4 @@
-FROM node:24-trixie-slim
+FROM node:24-trixie-slim AS build
 
 COPY package.json /app/
 COPY package-lock.json /app/
@@ -10,7 +10,15 @@ WORKDIR /app
 RUN npm ci
 RUN npm run build
 
+# RUN STAGE
+FROM node:24-trixie-slim
+ENV NODE_ENV=production
+
+WORKDIR /app
+
+COPY --from=build /app/docker-server/dist ./dist
+
 EXPOSE 3000
 
 # should be the last command, that starts the process
-CMD ["node", "./docker-server/dist/index"]
+CMD ["node", "./dist/index"]
