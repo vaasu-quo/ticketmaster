@@ -1,18 +1,77 @@
 services:
   backend:
-    image: node:24-slim # Uses an existing Node.js image
-    working_dir: /app # Sets the working directory inside the container
+    # node:24-slim is Debian 12 (glibc 2.36); sqlite3's prebuilt binary needs >= 2.38.
+    # trixie-slim is Debian 13 (glibc 2.41) and matches the Dockerfile.
+    image: node:24-trixie-slim
+    working_dir: /app
     volumes:
-      - ./backend:/app # Mounts your backend source code
+      - ./backend:/app
+      # Anonymous volume: keeps the container's Linux node_modules from
+      # overwriting the host's macOS/pnpm tree (and vice versa).
+      - /app/node_modules
     command: sh -c "npm install && npm run build && npm run prod"
+    environment:
+      # Service names are the DNS names on the compose network.
+      # "localhost" inside a container is the container itself.
+      REDIS_HOST: redis
+      TEMPORAL_ADDRESS: temporal:7233
     ports:
-      - "5000:5000"
+      # Host 5000 is taken by macOS AirPlay Receiver, so publish on 5050.
+      - "5050:5000"
     depends_on:
-      - redis
-      - temporal
+      redis:
+        condition: service_healthy
+      temporal:
+        condition: service_healthy
+    healthcheck:
+      # start_period covers the slow first npm install without counting failures.
+      test: ["CMD", "node", "-e", "fetch('http://localhost:5000/bookings').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+      start_period: 300s
+
+  # Runs the Temporal worker. Without this, POST /events/:id/checkout starts a
+  # workflow that nothing ever executes.
+  worker:
+    image: node:24-trixie-slim
+    working_dir: /app
+    volumes:
+      - ./backend:/app
+      - /app/node_modules
+    # Never runs tsc: backend owns ./dist, so two containers can't race on it.
+    # Waiting on backend's healthcheck guarantees dist/ is freshly built.
+    command: sh -c "npm install && npm run worker"
+    environment:
+      REDIS_HOST: redis
+      TEMPORAL_ADDRESS: temporal:7233
+    depends_on:
+      redis:
+        condition: service_healthy
+      temporal:
+        condition: service_healthy
+      backend:
+        condition: service_healthy
 
   redis:
-    image: redis:latest
+    image: redis:7-alpine
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 2s
+      timeout: 3s
+      retries: 15
 
   temporal:
+    # This is the Temporal CLI image: with no command it prints help and exits 1.
+    # --ip 0.0.0.0 is required, or start-dev binds 127.0.0.1 and is unreachable
+    # from the other containers.
     image: temporalio/temporal:latest
+    command: server start-dev --ip 0.0.0.0 --log-level warn
+    ports:
+      - "7233:7233"
+      - "8233:8233" # web UI
+    healthcheck:
+      test: ["CMD", "temporal", "operator", "cluster", "health", "--address", "temporal:7233"]
+      interval: 3s
+      timeout: 5s
+      retries: 20

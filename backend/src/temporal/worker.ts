@@ -6,7 +6,7 @@ run().catch((err) => console.log(err));
 
 async function run() {
   const connection = await NativeConnection.connect({
-    address: "localhost:7233",
+    address: process.env.TEMPORAL_ADDRESS ?? "localhost:7233",
     // In production, pass options to configure TLS and other settings.
   });
   try {

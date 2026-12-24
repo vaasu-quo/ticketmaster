@@ -10,6 +10,7 @@
     "start": "npm run start:temporal & npm run start:redis & npm run dev index.js",
     "dev": "nodemon src/index.ts",
     "prod": "node dist/index.js",
+    "worker": "node dist/temporal/worker.js",
     "build": "tsc"
   },
   "keywords": [],
