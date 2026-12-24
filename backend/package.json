@@ -9,6 +9,7 @@
     "stop:redis": "docker stop redis",
     "start": "npm run start:temporal & npm run start:redis & npm run dev index.js",
     "dev": "nodemon src/index.ts",
+    "prod": "node dist/index.js",
     "build": "tsc"
   },
   "keywords": [],

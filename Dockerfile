@@ -10,6 +10,8 @@ WORKDIR /app
 RUN npm ci
 RUN npm run build
 
+ARG PORT=5000
+
 # RUN STAGE
 FROM node:24-trixie-slim
 ENV NODE_ENV=production

@@ -1,0 +1,18 @@
+services:
+  backend:
+    image: node:24-slim # Uses an existing Node.js image
+    working_dir: /app # Sets the working directory inside the container
+    volumes:
+      - ./backend:/app # Mounts your backend source code
+    command: sh -c "npm install && npm run build && npm run prod"
+    ports:
+      - "5000:5000"
+    depends_on:
+      - redis
+      - temporal
+
+  redis:
+    image: redis:latest
+
+  temporal:
+    image: temporalio/temporal:latest

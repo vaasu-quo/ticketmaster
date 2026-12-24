@@ -1,0 +1,4 @@
+allowBuilds:
+  '@swc/core': false
+  protobufjs: false
+  sqlite3: true
