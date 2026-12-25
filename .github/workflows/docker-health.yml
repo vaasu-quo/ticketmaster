@@ -1,4 +1,4 @@
-name: Docker Health Check
+name: Docker Health check
 
 on:
     pull_request:
