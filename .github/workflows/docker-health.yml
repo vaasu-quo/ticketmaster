@@ -1,32 +1,25 @@
-name: Docker Health Check
+name: Docker health check
 
 on:
-    pull_request:
+  pull_request:
 
-jobs: 
-  
-  start-container:
-    
+jobs:
+  compose-health-check:
     runs-on: ubuntu-latest
+    timeout-minutes: 10
     steps:
-    - uses: actions/checkout@v6
-    - name: Start container
-      uses: actions/setup-node@v7
-      with:
-        node-version: '20.x'
-    - run: docker compose up -d --wait
-  
-  health-check:
-    runs-on: ubuntu-latest
-    steps:
-    - name: Health Check
-      uses: actions/setup-node@v7
-      with:
-        node-version: '20.x'
-    - run: curl backend:5000/bookings
+      - uses: actions/checkout@v6
 
-  # Should run while opening a PR
+      - name: Start the stack
+        run: docker compose up -d --build --wait --wait-timeout 120
 
-  # Start the docker compose stack
+      - name: Check the API
+        run: curl --fail --show-error --silent http://localhost:5050/bookings
 
-  # Run a health check 
+      - name: Show logs on failure
+        if: failure()
+        run: docker compose logs
+
+      - name: Clean up
+        if: always()
+        run: docker compose down -v
