@@ -8,7 +8,7 @@
     "docker-server"
   ],
   "scripts": {
-    "test": "echo \"Error: no test specified\" && exit 1",
+    "test": "cd docker-server && npm run test",
     "build": "npm run build -w docker-server"
   },
   "keywords": [],
