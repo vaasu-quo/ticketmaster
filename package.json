@@ -8,7 +8,7 @@
     "docker-server"
   ],
   "scripts": {
-    "test": "cd docker-server && npm run test",
+    "test": "npm run test -w docker-server",
     "build": "npm run build -w docker-server"
   },
   "keywords": [],
